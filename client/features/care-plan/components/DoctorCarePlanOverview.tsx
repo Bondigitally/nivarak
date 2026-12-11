@@ -6,10 +6,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Plant01Icon } from "@hugeicons/core-free-icons";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  dashboardCardClass,
-  statusBadgeClass,
-} from "@/features/dashboard/data/dashboard-styles";
+import { CarePlanStatusBadge } from "@/components/shared/CarePlanStatusBadge";
+import { dashboardCardClass } from "@/features/dashboard/data/dashboard-styles";
 import { CarePlanReviewDialog } from "@/features/care-plan/components/CarePlanReviewDialog";
 import { PatientChartShell } from "@/features/patients/components/PatientChartShell";
 import {
@@ -18,6 +16,7 @@ import {
 } from "@/features/patients/data/doctor-patients-data";
 import { getCarePlanDetail } from "@/features/patients/data/patient-chart-data";
 import { ICON_SIZE, ICON_STROKE } from "@/lib/icons";
+import { statusBadgeClass } from "@/lib/tokens/status-badges";
 import { typo } from "@/lib/tokens/typography";
 import { cn } from "@/lib/utils";
 
@@ -79,18 +78,7 @@ export function DoctorCarePlanOverview({ patientId }: { patientId: string }) {
             {detail.summary}
           </p>
           <div className="mt-2">
-            <span
-              className={cn(
-                statusBadgeClass,
-                status === "Active"
-                  ? "bg-success-muted text-success"
-                  : status === "Pending Review"
-                    ? "bg-warning-muted text-warning"
-                    : "bg-muted text-muted-foreground",
-              )}
-            >
-              {status}
-            </span>
+            <CarePlanStatusBadge status={status} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

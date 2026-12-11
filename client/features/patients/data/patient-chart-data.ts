@@ -1,5 +1,6 @@
 import type { RiskLevel } from "@/lib/domain";
 import { getDoctorPatientById } from "@/features/patients/data/doctor-patients-data";
+import { riskConfig } from "@/lib/tokens/status-badges";
 
 export type ChartTab =
   | "overview"
@@ -132,7 +133,9 @@ export function getPatientChartKpis(patientId: string): PatientChartKpis {
 
 export function getPatientOverviewIasp(patientId: string): PatientOverviewIasp {
   const patient = getDoctorPatientById(patientId);
-  const elevated = patient?.riskLevel === "high";
+  const level = patient?.riskLevel ?? "low";
+  const risk = riskConfig(level);
+  const elevated = level === "high" || level === "critical";
   const score = elevated ? 28 : 36;
   const maxScore = 48;
   const birthYear = patient ? new Date().getFullYear() - patient.age : 1950;
@@ -140,8 +143,13 @@ export function getPatientOverviewIasp(patientId: string): PatientOverviewIasp {
   return {
     score,
     maxScore,
-    riskLabel: elevated ? "Elevated Risk" : "Moderate Risk",
-    riskTone: elevated ? "elevated" : "moderate",
+    riskLabel: risk.label,
+    riskTone:
+      level === "low"
+        ? "low"
+        : elevated
+          ? "elevated"
+          : "moderate",
     summary: elevated
       ? "Score indicates significant functional dependencies across multiple domains. Prioritize flagged areas in the care plan."
       : "Score indicates emerging functional dependencies. Review lower-scoring domains for targeted support.",

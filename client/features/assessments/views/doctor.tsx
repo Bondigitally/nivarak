@@ -1,31 +1,28 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  DataTable,
-  DataTableIdentity,
-  type DataTableColumn,
-} from "@/components/shared/data-table";
+import { AssignmentsIcon } from "@hugeicons/core-free-icons";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
+import { PatientDataTableIdentity } from "@/components/shared/PatientDataTableIdentity";
+import { AppIcon } from "@/components/shared/AppIcon";
 import { TableSearch } from "@/components/shared/table-search";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { PatientRiskBadge } from "@/components/shared/PatientRiskBadge";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { AssessmentActionsMenu } from "@/features/assessments/components/AssessmentActionsMenu";
+import { StartAssessmentDialog } from "@/features/assessments/components/StartAssessmentDialog";
+import { Button } from "@/components/ui/button";
+import { AssessmentTypeBadge } from "@/components/shared/AssessmentTypeBadge";
+import { AssessmentWorkflowStatusBadge } from "@/components/shared/AssessmentWorkflowStatusBadge";
 import { AppPageFrame } from "@/features/dashboard/components/AppPageFrame";
 import { DashboardReveal } from "@/features/dashboard/components/DashboardReveal";
-import {
-  dashboardPageShellClass,
-  statusBadgeClass,
-} from "@/features/dashboard/data/dashboard-styles";
-import {
-  getDoctorAssessments,
-  riskToBadgeLevel,
-} from "@/features/patients/data/doctor-patients-data";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { dashboardPageShellClass } from "@/features/dashboard/data/dashboard-styles";
+import { doctorAssessmentWorkflowStatusConfig } from "@/lib/tokens/status-badges";
+import { getDoctorAssessments } from "@/features/patients/data/doctor-patients-data";
 import type {
   DoctorAssessmentRow,
   DoctorAssessmentType,
 } from "@/lib/domain/doctor";
+import { ICON_SIZE } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 type AssessmentTab = "all" | DoctorAssessmentType | "Draft";
@@ -37,29 +34,21 @@ const TABS: { id: AssessmentTab; label: string }[] = [
   { id: "Draft", label: "Draft" },
 ];
 
-function assessmentStatusClass(status: DoctorAssessmentRow["status"]) {
-  switch (status) {
-    case "Signed":
-      return "bg-success-muted text-success";
-    case "Needs review":
-      return "bg-warning-muted text-warning";
-    case "In progress":
-      return "bg-info-muted text-info";
-    default:
-      return "bg-muted text-muted-foreground";
-  }
-}
+const WORKFLOW_STATUS_KEYS = new Set([
+  "Signed",
+  "Draft",
+  "Needs review",
+] as const);
 
-function typeBadgeClass(type: DoctorAssessmentType) {
-  return type === "CGA"
-    ? "bg-info-muted text-info"
-    : "bg-primary/10 text-primary";
+function formatAssessmentScore(scoreLabel: string) {
+  return scoreLabel.replace(/\s+sections$/i, "");
 }
 
 export function DoctorAssessmentsView() {
   const assessments = getDoctorAssessments();
   const [tab, setTab] = useState<AssessmentTab>("all");
   const [query, setQuery] = useState("");
+  const [startAssessmentOpen, setStartAssessmentOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -81,18 +70,15 @@ export function DoctorAssessmentsView() {
     () => [
       {
         id: "patient",
-        header: "Patient",
+        header: "Patient Name",
         sortValue: (row) => row.patientName,
         cell: (row) => (
-          <Link
+          <PatientDataTableIdentity
+            patientId={row.patientId}
+            title={row.patientName}
+            subtitle={row.patientCode}
             href={`/patients/${row.patientId}/assessments/${row.id}`}
-            className="block min-w-0"
-          >
-            <DataTableIdentity
-              title={row.patientName}
-              subtitle={row.patientCode}
-            />
-          </Link>
+          />
         ),
       },
       {
@@ -101,13 +87,7 @@ export function DoctorAssessmentsView() {
         className: "w-28",
         sortValue: (row) => row.type,
         filterValue: (row) => row.type,
-        cell: (row) => (
-          <span
-            className={cn(statusBadgeClass, "shrink-0", typeBadgeClass(row.type))}
-          >
-            {row.type}
-          </span>
-        ),
+        cell: (row) => <AssessmentTypeBadge type={row.type} />,
       },
       {
         id: "score",
@@ -115,30 +95,23 @@ export function DoctorAssessmentsView() {
         className: "w-40",
         cellClassName: "whitespace-nowrap",
         sortValue: (row) => row.scoreLabel,
-        cell: (row) => row.scoreLabel,
+        cell: (row) => formatAssessmentScore(row.scoreLabel),
       },
       {
         id: "status",
         header: "Status",
-        className: "w-48",
+        className: "w-40",
         sortValue: (row) => row.status,
-        filterValue: (row) => row.status,
-        cell: (row) => (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={cn(
-                statusBadgeClass,
-                "shrink-0",
-                assessmentStatusClass(row.status),
-              )}
-            >
-              {row.status}
-            </span>
-            {row.riskLevel ? (
-              <PatientRiskBadge level={riskToBadgeLevel(row.riskLevel)} />
-            ) : null}
-          </div>
-        ),
+        filterValue: (row) =>
+          WORKFLOW_STATUS_KEYS.has(row.status as "Signed" | "Draft" | "Needs review")
+            ? doctorAssessmentWorkflowStatusConfig(row.status).label
+            : row.status,
+        cell: (row) => {
+          if (!WORKFLOW_STATUS_KEYS.has(row.status as "Signed" | "Draft" | "Needs review")) {
+            return <span className="text-sm text-muted-foreground">—</span>;
+          }
+          return <AssessmentWorkflowStatusBadge status={row.status} />;
+        },
       },
       {
         id: "date",
@@ -172,37 +145,52 @@ export function DoctorAssessmentsView() {
   return (
     <AppPageFrame>
       <DashboardReveal className={cn(dashboardPageShellClass)}>
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-dash-gutter">
+        <div className="mb-4 flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
           <PageHeader
             title="Assessments"
             subtitle="Review IAS-P and CGA results across your patient panel."
           />
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <SegmentedControl
+            value={tab}
+            onChange={setTab}
+            options={TABS}
+            ariaLabel="Assessment type"
+            layoutId="doctorAssessmentsTabs"
+            className="w-full min-w-0 md:w-fit md:shrink-0"
+          />
+        </div>
+
+        <DataTable
+          rowSelection={false}
+          toolbar={false}
+          leading={
             <TableSearch
               value={query}
               onChange={setQuery}
               placeholder="Search assessments…"
               aria-label="Search assessments"
+              className="min-w-0 flex-1 lg:w-96 lg:max-w-full lg:flex-none"
             />
-            <SegmentedControl
-              value={tab}
-              onChange={setTab}
-              options={TABS}
-              ariaLabel="Assessment type"
-              layoutId="doctorAssessmentsTabs"
-              surface="card"
-              variant="inset"
-              className="shrink-0"
-            />
-          </div>
-        </div>
-
-        <DataTable
-          toolbar={false}
+          }
+          tools={
+            <Button
+              type="button"
+              variant="secondary"
+              className="shrink-0 border border-border bg-transparent hover:bg-accent"
+              onClick={() => setStartAssessmentOpen(true)}
+            >
+              <AppIcon icon={AssignmentsIcon} size={ICON_SIZE} />
+              Take Assessment
+            </Button>
+          }
           columns={columns}
           data={filtered}
           getRowId={(row) => row.id}
           defaultPageSize={15}
+        />
+        <StartAssessmentDialog
+          open={startAssessmentOpen}
+          onOpenChange={setStartAssessmentOpen}
         />
       </DashboardReveal>
     </AppPageFrame>

@@ -37,7 +37,6 @@ export default function AppointmentsPage() {
             options={APPOINTMENT_TABS}
             ariaLabel="Appointment filters"
             layoutId="appointmentsActiveTab"
-            variant="inset"
           />
           <AppointmentsList tab={tab} appointments={appointments} />
         </div>

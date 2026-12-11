@@ -113,6 +113,8 @@ export type DataTableProps<T> = {
   pageSizes?: number[];
   /** Initial page size when `paginate` is enabled. Default: first of `pageSizes`. */
   defaultPageSize?: number;
+  /** Row checkboxes in the first column. Default true. */
+  rowSelection?: boolean;
 };
 
 const DEFAULT_PAGE_SIZES = [10, 15, 25, 50] as const;
@@ -345,8 +347,8 @@ export function TablePaginationBar({
     "disabled:pointer-events-none disabled:opacity-40";
 
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-3 px-5">
-      <div className="flex items-center gap-1.5 font-sans text-sm leading-5 text-muted-foreground">
+    <div className="flex w-full min-w-0 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
+      <div className="flex min-w-0 items-center gap-1 whitespace-nowrap font-sans text-xs leading-4 text-muted-foreground sm:gap-1.5 sm:text-sm sm:leading-5">
         <span>Showing</span>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -355,7 +357,7 @@ export function TablePaginationBar({
               aria-label={`Rows per page, currently ${pageSize}`}
               className={cn(
                 "inline-flex h-8 items-center gap-1 rounded-sm border border-border bg-transparent px-2",
-                "font-sans text-sm font-medium text-foreground outline-none",
+                "font-sans text-xs font-medium text-foreground outline-none sm:text-sm",
                 "transition-colors hover:bg-accent",
                 "focus-visible:ring-2 focus-visible:ring-primary/30",
               )}
@@ -384,14 +386,14 @@ export function TablePaginationBar({
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span>
+        <span className="min-w-0 truncate">
           of {total} {total === 1 ? "result" : "results"}
         </span>
       </div>
 
       <nav
         aria-label="Pagination"
-        className="flex flex-wrap items-center gap-1.5"
+        className="flex shrink-0 items-center gap-1 sm:gap-1.5"
       >
         <button
           type="button"
@@ -569,6 +571,7 @@ export function DataTable<T>({
   paginate = true,
   pageSizes,
   defaultPageSize,
+  rowSelection = true,
 }: DataTableProps<T>) {
   const resolvedPageSizes = pageSizes?.length
     ? pageSizes
@@ -891,6 +894,7 @@ export function DataTable<T>({
   }
 
   function onRowClick(id: string, event: MouseEvent<HTMLTableRowElement>) {
+    if (!rowSelection) return;
     const target = event.target;
     if (
       target instanceof Element &&
@@ -910,13 +914,13 @@ export function DataTable<T>({
           <div ref={toolbarAnchorRef}>
             <div
               className={cn(
-                "flex items-center gap-3 bg-card",
-                leading ? "justify-between" : "justify-end",
+                "flex flex-col gap-3 bg-card md:flex-row md:items-center",
+                leading ? "md:justify-between" : "md:justify-end",
               )}
             >
               {leading ? <div className="min-w-0">{leading}</div> : null}
               {showTools || showToolbar ? (
-                <div className="flex min-w-0 shrink-0 items-center gap-2">
+                <div className="flex w-full min-w-0 items-center gap-2 md:w-auto md:shrink-0">
                   {tools}
                   {showToolbar ? (
                     <DropdownMenu
@@ -1131,26 +1135,28 @@ export function DataTable<T>({
       <div className="horizontal-scroll-stable min-w-0 w-full max-w-full [overflow-anchor:none]">
         <table className="w-max min-w-full table-auto border-collapse">
           <colgroup>
-            <col className="w-14" />
+            {rowSelection ? <col className="w-14" /> : null}
             {columns.map((column) => (
               <col key={column.id} className={column.className} />
             ))}
           </colgroup>
           <thead>
             <tr>
-              <th
-                scope="col"
-                className="h-16 w-14 border-b border-border p-0 align-middle"
-              >
-                <div className="flex h-16 items-center justify-center">
-                  <DataTableCheckbox
-                    checked={allSelected}
-                    indeterminate={someSelected}
-                    onChange={toggleAll}
-                    aria-label="Select all rows"
-                  />
-                </div>
-              </th>
+              {rowSelection ? (
+                <th
+                  scope="col"
+                  className="h-16 w-14 border-b border-border p-0 align-middle"
+                >
+                  <div className="flex h-16 items-center justify-center">
+                    <DataTableCheckbox
+                      checked={allSelected}
+                      indeterminate={someSelected}
+                      onChange={toggleAll}
+                      aria-label="Select all rows"
+                    />
+                  </div>
+                </th>
+              ) : null}
               {columns.map((column) => {
                 const label = columnLabel(column);
                 const sortable = column.sortValue != null && label != null;
@@ -1198,30 +1204,36 @@ export function DataTable<T>({
             {pagedRows.length > 0 ? (
               pagedRows.map((row, rowIndex) => {
                 const id = rowIds[rowIndex];
-                const isSelected = selected.has(id);
+                const isSelected = rowSelection && selected.has(id);
 
                 return (
                   <tr
                     key={id}
                     data-state={isSelected ? "selected" : undefined}
-                    aria-selected={isSelected}
+                    aria-selected={rowSelection ? isSelected : undefined}
                     onClick={(event) => onRowClick(id, event)}
-                    className="cursor-pointer transition-colors duration-150 hover:bg-accent data-[state=selected]:bg-muted data-[state=selected]:hover:bg-muted"
+                    className={cn(
+                      "transition-colors duration-150 hover:bg-accent",
+                      rowSelection &&
+                        "cursor-pointer data-[state=selected]:bg-muted data-[state=selected]:hover:bg-muted",
+                    )}
                   >
-                    <td
-                      className={cn(
-                        "h-16 w-14 p-0 align-middle",
-                        rowIndex > 0 && "border-t border-divider",
-                      )}
-                    >
-                      <div className="flex h-16 items-center justify-center">
-                        <DataTableCheckbox
-                          checked={isSelected}
-                          onChange={() => toggleRow(id)}
-                          aria-label={`Select row ${rowIndex + 1}`}
-                        />
-                      </div>
-                    </td>
+                    {rowSelection ? (
+                      <td
+                        className={cn(
+                          "h-16 w-14 p-0 align-middle",
+                          rowIndex > 0 && "border-t border-divider",
+                        )}
+                      >
+                        <div className="flex h-16 items-center justify-center">
+                          <DataTableCheckbox
+                            checked={isSelected}
+                            onChange={() => toggleRow(id)}
+                            aria-label={`Select row ${rowIndex + 1}`}
+                          />
+                        </div>
+                      </td>
+                    ) : null}
                     {columns.map((column) => (
                       <td
                         key={column.id}
