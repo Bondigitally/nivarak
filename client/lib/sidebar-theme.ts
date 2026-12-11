@@ -57,7 +57,8 @@ export function applySidebarThemeToDocument(theme: SidebarTheme) {
 }
 
 /**
- * Runs before React so System preference respects OS on first paint.
- * Keep logic aligned with `readStoredSidebarThemePreference` + `resolveSidebarTheme`.
+ * Blocking bootstrap runs from `public/nivarak-sidebar-theme-bootstrap.js`
+ * (beforeInteractive). Keep that file aligned with
+ * `readStoredSidebarThemePreference` + `resolveSidebarTheme`.
  */
-export const SIDEBAR_THEME_BOOTSTRAP_SCRIPT = `(function(){try{var k=${JSON.stringify(SIDEBAR_THEME_STORAGE_KEY)};var p=localStorage.getItem(k);if(p!=="light"&&p!=="dark"&&p!=="system")p="system";var t=p==="light"||p==="dark"?p:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-sidebar-theme",t);}catch(e){}})();`;
+export const SIDEBAR_THEME_BOOTSTRAP_SRC = "/nivarak-sidebar-theme-bootstrap.js";
