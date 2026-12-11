@@ -9,12 +9,177 @@ import type {
   VisitType,
 } from "@/lib/domain";
 import { radius } from "@/lib/tokens/radius";
+import { cn } from "@/lib/utils";
 
 export type VitalStatus = "Normal" | "Low" | "Elevated";
 
 /** Pill/status badge size — matches Scheduled / Completed on appointments */
 export const statusBadgeClass =
   `inline-flex items-center ${radius.full} px-2.5 py-1 text-xs font-medium leading-4 [&_svg]:size-4`;
+
+/**
+ * Patient risk & care-plan status pills — 24px · 12px · 8px horizontal pad · 1px border · no icon.
+ */
+/** Matches `typo.badge` — 12px semibold / 16px (design metric pills). */
+export const patientMetricBadgeClass = cn(
+  radius.full,
+  "inline-flex h-6 shrink-0 items-center border px-2 text-xs leading-4 !font-semibold",
+);
+
+const patientRiskLowClass =
+  "border-transparent !bg-[#E2FAEE] !text-[#167242]";
+const patientRiskMediumClass =
+  "border-transparent !bg-[#FFF4D6] !text-[#9A6700]";
+const patientRiskHighClass =
+  "border-transparent !bg-[#FDE9E8] !text-[#C72213]";
+
+const carePlanActiveClass =
+  "border-transparent bg-[#E7F1FE] text-[#155AA0]";
+const carePlanDraftClass =
+  "border-transparent bg-[#F1EDFF] text-[#7047C6]";
+const carePlanPendingClass =
+  "border-transparent bg-[#FFF4D6] text-[#946200]";
+const carePlanNoneClass =
+  "border-transparent bg-[#F1F3F5] text-[#5F6875]";
+
+export function patientRiskBadgeClasses(level: RiskLevel): string {
+  switch (level) {
+    case "low":
+      return patientRiskLowClass;
+    case "medium":
+      return patientRiskMediumClass;
+    case "high":
+    case "critical":
+      return patientRiskHighClass;
+  }
+}
+
+export type CarePlanBadgeStatus =
+  | "Active"
+  | "Draft"
+  | "Pending Review"
+  | "None"
+  | "Completed";
+
+export type VitalMonitorStatus = "Critical" | "Warning" | "Normal";
+
+export function vitalMonitorStatusConfig(status: VitalMonitorStatus): {
+  label: string;
+  className: string;
+} {
+  switch (status) {
+    case "Critical":
+      return {
+        label: riskConfig("high").shortLabel,
+        className: patientRiskHighClass,
+      };
+    case "Warning":
+      return {
+        label: riskConfig("medium").shortLabel,
+        className: patientRiskMediumClass,
+      };
+    case "Normal":
+      return {
+        label: riskConfig("low").shortLabel,
+        className: patientRiskLowClass,
+      };
+  }
+}
+
+/** Maps clinical vital band to patient risk pill tier (Low / Moderate / Elevated). */
+export function vitalStatusToRiskLevel(status: VitalStatus): RiskLevel {
+  switch (status) {
+    case "Normal":
+      return "low";
+    case "Low":
+      return "medium";
+    case "Elevated":
+      return "high";
+  }
+}
+
+export type DoctorAssessmentTypeBadge = "IAS-P" | "CGA";
+
+export function doctorAssessmentTypeConfig(type: DoctorAssessmentTypeBadge): {
+  label: string;
+  className: string;
+} {
+  switch (type) {
+    case "IAS-P":
+      return { label: "IAS-P", className: carePlanActiveClass };
+    case "CGA":
+      return { label: "CGA", className: carePlanDraftClass };
+  }
+}
+
+export function doctorAssessmentWorkflowStatusConfig(status: string): {
+  label: string;
+  className: string;
+} {
+  switch (status) {
+    case "Signed":
+      return { label: "Signed", className: patientRiskLowClass };
+    case "Needs review":
+      return { label: "Needs Review", className: carePlanPendingClass };
+    case "Draft":
+      return { label: "Draft", className: carePlanNoneClass };
+    case "In progress":
+      return { label: "In progress", className: carePlanPendingClass };
+    case "Changes requested":
+      return { label: "Changes requested", className: carePlanPendingClass };
+    default:
+      return { label: status, className: carePlanNoneClass };
+  }
+}
+
+export type AssessmentResultStatusType = "normal" | "mid" | "high";
+
+export function assessmentResultBadgeClasses(
+  statusType: AssessmentResultStatusType,
+): string {
+  switch (statusType) {
+    case "normal":
+      return patientRiskLowClass;
+    case "mid":
+      return patientRiskMediumClass;
+    case "high":
+      return patientRiskHighClass;
+  }
+}
+
+export function carePlanStatusConfig(status: CarePlanBadgeStatus | string): {
+  label: string;
+  className: string;
+} {
+  switch (status) {
+    case "Active":
+    case "Completed":
+      return {
+        label: status,
+        className: carePlanActiveClass,
+      };
+    case "Draft":
+      return {
+        label: "Draft",
+        className: carePlanDraftClass,
+      };
+    case "Pending Review":
+      return {
+        label: "Pending Review",
+        className: carePlanPendingClass,
+      };
+    case "None":
+      return {
+        label: "None",
+        className: carePlanNoneClass,
+      };
+    default:
+      return {
+        label: status,
+        className: carePlanNoneClass,
+      };
+  }
+}
 
 export function priorityBadgeClasses(priority: TaskPriority): string {
   switch (priority) {
@@ -68,27 +233,31 @@ export function riskConfig(level: RiskLevel) {
   switch (level) {
     case "critical":
       return {
-        label: "Critical",
-        badge: "bg-destructive-muted text-destructive",
-        avatar: "bg-destructive/10 text-destructive",
+        label: "Elevated Risk",
+        shortLabel: "Elevated",
+        badge: patientRiskHighClass,
+        avatar: "bg-[#FDE9E8] text-[#C72213]",
       };
     case "high":
       return {
-        label: "High Risk",
-        badge: "bg-destructive-muted text-destructive",
-        avatar: "bg-destructive/10 text-destructive",
+        label: "Elevated Risk",
+        shortLabel: "Elevated",
+        badge: patientRiskHighClass,
+        avatar: "bg-[#FDE9E8] text-[#C72213]",
       };
     case "medium":
       return {
-        label: "Medium",
-        badge: "bg-info-muted text-info",
-        avatar: "bg-info-muted text-info",
+        label: "Moderate Risk",
+        shortLabel: "Moderate",
+        badge: patientRiskMediumClass,
+        avatar: "bg-[#FFF4D6] text-[#9A6700]",
       };
     case "low":
       return {
-        label: "Low",
-        badge: "bg-success-muted text-success",
-        avatar: "bg-success-muted text-success",
+        label: "Low Risk",
+        shortLabel: "Low",
+        badge: patientRiskLowClass,
+        avatar: "bg-[#E2FAEE] text-[#167242]",
       };
   }
 }
