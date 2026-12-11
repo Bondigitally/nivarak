@@ -1,4 +1,4 @@
-import type { VitalMetricId } from "@/features/vitals/components/VitalsSummaryCards";
+import type { VitalMetricId } from "@/features/vitals/vitals-types";
 
 export type VitalIntroContent = {
   id: VitalMetricId;

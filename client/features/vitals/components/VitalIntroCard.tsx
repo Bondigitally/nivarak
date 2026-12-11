@@ -9,7 +9,7 @@ import {
   cardTitleClass,
   dashboardCardClass,
 } from "@/features/dashboard/data/dashboard-styles";
-import type { VitalMetricId } from "@/features/vitals/components/VitalsSummaryCards";
+import type { VitalMetricId } from "@/features/vitals/vitals-types";
 import { getVitalIntro } from "@/features/vitals/data/vitals-intro-data";
 import { BADGE_ICON_SIZE } from "@/lib/icons";
 import { typo } from "@/lib/tokens/typography";
