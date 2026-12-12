@@ -11,49 +11,14 @@ import { ZoomablePatientAvatar } from "@/components/shared/ZoomablePatientAvatar
 import { dashboardCardClass } from "@/features/dashboard/data/dashboard-styles";
 import { getPatientOverviewIasp } from "@/features/patients/data/patient-chart-data";
 import type { DoctorPatientRow } from "@/lib/domain/doctor";
-import type { RiskLevel } from "@/lib/domain";
+import { PatientRiskBadge } from "@/components/shared/PatientRiskBadge";
 import { BADGE_ICON_SIZE, ICON_SIZE } from "@/lib/icons";
-import { riskConfig } from "@/lib/tokens/status-badges";
 import { typo } from "@/lib/tokens/typography";
 import { cn } from "@/lib/utils";
 
 /** Header status chips — 12/500/16, tracking 0 */
 const statusPillClass =
   "inline-flex h-7 items-center gap-2 rounded-full px-2.5 py-1.5 text-xs font-medium leading-4 tracking-normal";
-
-function riskPillLabel(level: RiskLevel) {
-  switch (level) {
-    case "low":
-      return "Low risk";
-    case "medium":
-      return "Medium risk";
-    case "high":
-      return "High risk";
-    case "critical":
-      return "Critical risk";
-  }
-}
-
-function riskPillClasses(level: RiskLevel) {
-  switch (level) {
-    case "low":
-      return {
-        wrap: "bg-[#EDF9F5] text-[#10AB7F]",
-        dot: "bg-[#10AB7F]",
-      };
-    case "medium":
-      return {
-        wrap: "bg-info-muted text-info",
-        dot: "bg-info",
-      };
-    case "high":
-    case "critical":
-      return {
-        wrap: "bg-destructive-muted text-destructive",
-        dot: "bg-destructive",
-      };
-  }
-}
 
 /** Figma 2364:2566 — patient primary details header card */
 export function PatientPrimaryDetailsCard({
@@ -68,8 +33,6 @@ export function PatientPrimaryDetailsCard({
   showChartLink?: boolean;
 }) {
   const overview = getPatientOverviewIasp(patient.id);
-  const risk = riskConfig(patient.riskLevel);
-  const pill = riskPillClasses(patient.riskLevel);
 
   return (
     <section
@@ -106,13 +69,7 @@ export function PatientPrimaryDetailsCard({
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className={cn(statusPillClass, pill.wrap)}>
-            <span
-              className={cn("size-2 shrink-0 rounded-sm", pill.dot)}
-              aria-hidden
-            />
-            {riskPillLabel(patient.riskLevel)}
-          </span>
+          <PatientRiskBadge level={patient.riskLevel} />
           <span
             className={cn(statusPillClass, "bg-[#FCEFF0] text-[#CF545B]")}
           >
@@ -137,8 +94,6 @@ export function PatientPrimaryDetailsCard({
           <ChevronIcon direction="right" size={BADGE_ICON_SIZE} />
         </Link>
       ) : null}
-
-      <span className="sr-only">{risk.label}</span>
     </section>
   );
 }

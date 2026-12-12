@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -5238,6 +5238,7 @@ export function CgaAssessmentWizard({ patientId }: { patientId: string }) {
   const reviewToastLockTimeoutRef = useRef<number | null>(null);
   const reviewModeLabelId = "cga-review-mode-label";
   const reviewModeSwitchId = "cga-review-mode-switch";
+  const sectionScrollRef = useRef<HTMLDivElement>(null);
   const REVIEW_MODE_EDIT_BLOCKED =
     "No edits or changes are allowed while in Review Mode. Turn off Review Mode to make changes.";
   const REVIEW_MODE_ON =
@@ -5247,6 +5248,13 @@ export function CgaAssessmentWizard({ patientId }: { patientId: string }) {
   useEffect(() => {
     saveCgaDraft(draft);
   }, [draft]);
+
+  useLayoutEffect(() => {
+    const panel = sectionScrollRef.current;
+    if (panel) panel.scrollTop = 0;
+    const page = panel?.closest("[data-dashboard-scroll]");
+    if (page instanceof HTMLElement) page.scrollTop = 0;
+  }, [draft.activeSectionId]);
 
   useEffect(() => {
     return () => {
@@ -5604,6 +5612,7 @@ export function CgaAssessmentWizard({ patientId }: { patientId: string }) {
             </div>
 
             <div
+              ref={sectionScrollRef}
               className={cn(
                 "flex flex-col gap-4 p-4 sm:p-5",
                 "lg:thin-hover-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain",

@@ -190,8 +190,6 @@ export function DoctorAlertsView() {
           options={filterTabs}
           ariaLabel="Alert filters"
           layoutId="doctorAlertsFilterTabs"
-          surface="card"
-          variant="inset"
           className="shrink-0"
         />
 

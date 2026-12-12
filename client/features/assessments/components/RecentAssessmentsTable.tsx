@@ -10,25 +10,11 @@ import {
 } from "@/components/shared/data-table";
 import { createDateRangeFilterGroup } from "@/components/shared/data-table-date-filter";
 import { TableSearch } from "@/components/shared/table-search";
-import { statusBadgeClass } from "@/features/dashboard/data/dashboard-styles";
+import { AssessmentResultBadge } from "@/components/shared/AssessmentResultBadge";
 import { AssessmentActionsMenu } from "@/features/assessments/components/AssessmentActionsMenu";
 import { cardTitleClass } from "@/features/dashboard/data/dashboard-styles";
-import type {
-  AssessmentRow,
-  AssessmentStatusType,
-} from "@/features/assessments/data/assessments-data";
+import type { AssessmentRow } from "@/features/assessments/data/assessments-data";
 import { typo } from "@/lib/tokens/typography";
-import { cn } from "@/lib/utils";
-
-export function assessmentResultClass(statusType: AssessmentStatusType) {
-  return cn(
-    statusBadgeClass,
-    "shrink-0 gap-1.5 border",
-    statusType === "normal" && "border-success-muted bg-success-muted text-success",
-    statusType === "mid" && "border-warning-muted bg-warning-muted text-warning",
-    statusType === "high" && "border-destructive-muted bg-destructive-muted text-destructive",
-  );
-}
 
 function assessmentCode(name: string) {
   const match = name.match(/\(([^)]+)\)\s*$/);
@@ -132,7 +118,10 @@ export function RecentAssessmentsTable({ data }: { data: AssessmentRow[] }) {
         sortValue: (row) => riskRank(row),
         sortKind: "number",
         cell: (row) => (
-          <span className={assessmentResultClass(row.statusType)}>{row.result}</span>
+          <AssessmentResultBadge
+            statusType={row.statusType}
+            label={row.result}
+          />
         ),
       },
       {

@@ -17,13 +17,13 @@ import { typo } from "@/lib/tokens/typography";
 import { ICON_SIZE, ICON_STROKE } from "@/lib/icons";
 import { radius } from "@/lib/tokens/radius";
 import { cardShadowClass } from "@/lib/tokens/elevation";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { EmptyState } from "@/features/dashboard/components/EmptyState";
 import { useNotificationStore } from "../store/notification-store";
 import {
   MOCK_NOTIFICATIONS,
   type NotificationItem,
 } from "../data/alerts-data";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   NotificationItemCard,
   NOTIFICATION_LIST_CLASS,
@@ -86,7 +86,6 @@ function PanelContent({ onClose }: { onClose: () => void }) {
             onChange={setFilter}
             options={PANEL_FILTER_OPTIONS}
             ariaLabel="Filter notifications"
-            surface="card"
             layoutId="notificationPanelFilter"
             className="shrink-0"
           />

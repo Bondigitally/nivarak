@@ -440,8 +440,6 @@ export function PatientMedicationsTable({
           options={statusTabs}
           ariaLabel="Medication status"
           layoutId="patientMedicationsStatusTabs"
-          surface="card"
-          variant="inset"
           className="shrink-0"
         />
       </div>
