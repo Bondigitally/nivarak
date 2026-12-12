@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CartesianGrid,
   Line,
@@ -26,6 +26,7 @@ import {
 import { useOnceAnimation } from "@/components/ui/use-once-animation";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { dashboardCardClass } from "@/features/dashboard/data/dashboard-styles";
+import type { VitalMetricId } from "@/features/vitals/vitals-types";
 import { vitalStatusConfig, type VitalStatus } from "@/lib/tokens/status-badges";
 import { cn } from "@/lib/utils";
 
@@ -262,8 +263,7 @@ function ChartPanel({
   );
 }
 
-type Tab = "bp" | "hr" | "spo2" | "glucose" | "temp";
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: VitalMetricId; label: string }[] = [
   { id: "bp", label: "Blood Pressure" },
   { id: "hr", label: "Heart Rate" },
   { id: "spo2", label: "SpO₂" },
@@ -286,29 +286,27 @@ const TIMELINE_OPTIONS = [
 
 type TimelineOption = (typeof TIMELINE_OPTIONS)[number];
 
-export type VitalsTrendTab = Tab;
-
 export function VitalsTrendCard({
   activeTab: controlledTab,
   onActiveTabChange,
   bare = false,
   className,
 }: {
-  activeTab?: Tab;
-  onActiveTabChange?: (tab: Tab) => void;
+  activeTab?: VitalMetricId;
+  onActiveTabChange?: (tab: VitalMetricId) => void;
   /** When true, omit the outer card chrome (embed inside another card). */
   bare?: boolean;
   className?: string;
 } = {}) {
-  const [uncontrolledTab, setUncontrolledTab] = useState<Tab>("bp");
+  const [uncontrolledTab, setUncontrolledTab] = useState<VitalMetricId>("bp");
   const activeTab = controlledTab ?? uncontrolledTab;
   /** Mount each chart once on first visit; keep mounted so tab switches don't remount Recharts. */
-  const [mountedTabs, setMountedTabs] = useState<ReadonlySet<Tab>>(
-    () => new Set<Tab>([activeTab]),
+  const [mountedTabs, setMountedTabs] = useState<ReadonlySet<VitalMetricId>>(
+    () => new Set<VitalMetricId>([activeTab]),
   );
   const [timeline, setTimeline] = useState<TimelineOption>("30 Days");
 
-  const onTabChange = (tab: Tab) => {
+  const onTabChange = (tab: VitalMetricId) => {
     onActiveTabChange?.(tab);
     if (controlledTab === undefined) setUncontrolledTab(tab);
     setMountedTabs((prev) => {
@@ -341,8 +339,6 @@ export function VitalsTrendCard({
           options={TABS}
           ariaLabel="Vital type"
           layoutId="vitalsTrendActiveTab"
-          surface="card"
-          variant="inset"
           className="w-full min-w-0 sm:w-auto sm:max-w-full"
         />
 
