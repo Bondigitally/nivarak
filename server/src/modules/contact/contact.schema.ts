@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createPhoneNumberSchema } from '../../lib/phone-validation.js';
 
 const personNameSchema = z
   .string()
@@ -14,11 +15,9 @@ const emailSchema = z
   .email('Please enter a valid email address')
   .max(254, 'Email is too long');
 
-/** E.164-ish: + and 7–15 digits after the leading country digit. */
-const phoneSchema = z
-  .string()
-  .trim()
-  .regex(/^\+[1-9]\d{6,14}$/, 'Please enter a valid phone number');
+const phoneSchema = createPhoneNumberSchema(
+    'Please enter a valid phone number'
+  );
 
 const subjectSchema = z
   .string()
