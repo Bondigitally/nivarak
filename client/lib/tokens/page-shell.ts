@@ -119,10 +119,3 @@ export const dashboardSearchBarIconClass =
 
 /** Placeholder / hint copy in the global search trigger — stays on placeholder token on bar hover */
 export const dashboardSearchBarPlaceholderClass = "text-placeholder";
-
-/** Vitals summary card grid — shared by VitalsSummaryCards and VitalsPageSkeleton */
-export const vitalsSummaryGridClass =
-  "grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:gap-4";
-
-export const vitalsCardMetricsRowClass =
-  "flex min-w-0 w-full flex-col items-start gap-0";
