@@ -42,10 +42,11 @@ export function CarePlanPageContent() {
   return (
     <AppPageFrame>
       <DashboardReveal className={cn(dashboardPageShellClass)}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <PageHeader
             title="Care Plan"
             subtitle="Review your completed health assessments and monitor your progress over time."
+            className="mb-0"
           />
           <TooltipProvider delayDuration={200}>
             <Tooltip>

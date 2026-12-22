@@ -1,9 +1,11 @@
+export type CarePlanActionStatus = "On Track" | "At Risk" | "Done";
+
 export type CarePlanAction = {
   id: string;
   action: string;
   owner: string;
   timeframe: string;
-  status: "On Track" | "At Risk" | "Done";
+  status: CarePlanActionStatus;
 };
 
 export type CarePlanReferral = {
@@ -23,17 +25,38 @@ const MOCK_CARE_PLAN: CarePlanSnapshot = {
   actions: [
     {
       id: "ca1",
-      action: "30 min light walking",
-      owner: "You",
-      timeframe: "Daily",
+      action: "Falls prevention: strength and balance programme",
+      owner: "Physiotherapist",
+      timeframe: "6-week review",
       status: "On Track",
     },
     {
       id: "ca2",
-      action: "Blood pressure check",
+      action: "Medication review and deprescribing",
+      owner: "Doctor",
+      timeframe: "Next clinic visit",
+      status: "At Risk",
+    },
+    {
+      id: "ca3",
+      action: "Hypertension control plan",
       owner: "Nurse",
-      timeframe: "Weekly",
+      timeframe: "Weekly review",
       status: "On Track",
+    },
+    {
+      id: "ca4",
+      action: "Nutritional support with dietitian",
+      owner: "Dietitian",
+      timeframe: "Until next review",
+      status: "On Track",
+    },
+    {
+      id: "ca5",
+      action: "Home safety assessment",
+      owner: "Occupational therapist",
+      timeframe: "Before next home visit",
+      status: "Done",
     },
   ],
   referrals: [
