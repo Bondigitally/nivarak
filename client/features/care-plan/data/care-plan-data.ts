@@ -1,3 +1,5 @@
+import type { UserRole } from "@/lib/auth/roles";
+
 export type CarePlanActionStatus = "On Track" | "At Risk" | "Done";
 
 export type CarePlanAction = {
@@ -7,6 +9,25 @@ export type CarePlanAction = {
   timeframe: string;
   status: CarePlanActionStatus;
 };
+
+/** Logged-in patient mock — Alex's care plan. */
+export const CURRENT_PATIENT_CARE_PLAN_ID = "pt-alex";
+
+export const CARE_PLAN_ACTION_STATUSES: CarePlanActionStatus[] = [
+  "On Track",
+  "At Risk",
+  "Done",
+];
+
+/** Care team reviews and updates intervention status; patients only view it. */
+export function canUpdateActionPlanStatus(role: UserRole) {
+  return (
+    role === "doctor" ||
+    role === "nurse" ||
+    role === "coordinator" ||
+    role === "admin"
+  );
+}
 
 export type CarePlanReferral = {
   id: string;
@@ -82,4 +103,12 @@ const MOCK_CARE_PLAN: CarePlanSnapshot = {
 
 export function getCarePlanSnapshot(): CarePlanSnapshot | null {
   return MOCK_CARE_PLAN;
+}
+
+/** Fresh copy of the mock action plan, with ids scoped to a patient. */
+export function cloneCarePlanActions(patientId: string): CarePlanAction[] {
+  return MOCK_CARE_PLAN.actions.map((action) => ({
+    ...action,
+    id: `${patientId}-${action.id}`,
+  }));
 }

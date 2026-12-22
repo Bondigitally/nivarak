@@ -18,7 +18,11 @@ import {
   statusBadgeClass,
 } from "@/features/dashboard/data/dashboard-styles";
 import { typo } from "@/lib/tokens/typography";
-import type { CarePlanAction } from "@/features/care-plan/data/care-plan-data";
+import type {
+  CarePlanAction,
+  CarePlanActionStatus,
+} from "@/features/care-plan/data/care-plan-data";
+import { ActionPlanStatusControl } from "@/features/care-plan/components/ActionPlanStatusControl";
 
 const PAGE_SIZES = [10, 15, 25, 50];
 
@@ -28,28 +32,10 @@ const STATUS_OPTIONS: CarePlanAction["status"][] = [
   "Done",
 ];
 
-const STATUS_STYLES: Record<
-  CarePlanAction["status"],
-  { bg: string; text: string }
-> = {
-  "On Track": { bg: "bg-success-muted", text: "text-success" },
-  "At Risk": { bg: "bg-warning-muted", text: "text-warning" },
-  Done: { bg: "bg-background", text: "text-muted-foreground" },
-};
-
 function OwnerBadge({ owner }: { owner: string }) {
   return (
     <span className={cn(statusBadgeClass, "bg-muted text-muted-foreground")}>
       {owner}
-    </span>
-  );
-}
-
-function ActionStatusBadge({ status }: { status: CarePlanAction["status"] }) {
-  const style = STATUS_STYLES[status];
-  return (
-    <span className={cn(statusBadgeClass, "shrink-0", style.bg, style.text)}>
-      {status}
     </span>
   );
 }
@@ -70,58 +56,90 @@ function matchesActionQuery(row: CarePlanAction, needle: string) {
   );
 }
 
-export function ActionPlanHeading() {
+export function ActionPlanHeading({ canEditStatus = false }: { canEditStatus?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <h2 className={cardTitleClass}>Action plan</h2>
       <p className={typo.bodyM}>
-        Ongoing care-plan interventions, who owns them, and whether each is on
-        track.
+        {canEditStatus
+          ? "Update intervention status after review."
+          : "Ongoing care-plan interventions, who owns them, and whether each is on track."}
       </p>
     </div>
   );
 }
 
-const COLUMNS: DataTableColumn<CarePlanAction>[] = [
-  {
-    id: "action",
-    header: "Action",
-    sortValue: (row) => row.action,
-    cell: (row) => <DataTableIdentity title={row.action} />,
-  },
-  {
-    id: "owner",
-    header: "Owner",
-    className: "w-44",
-    sortValue: (row) => row.owner,
-    cell: (row) => <OwnerBadge owner={row.owner} />,
-  },
-  {
-    id: "timeframe",
-    header: "Timeframe",
-    className: "w-44",
-    cellClassName: "whitespace-nowrap",
-    sortValue: (row) => row.timeframe,
-    cell: (row) => row.timeframe,
-  },
-  {
-    id: "status",
-    header: "Status",
-    className: "w-36",
-    sortValue: (row) => statusRank(row.status),
-    sortKind: "number",
-    cell: (row) => <ActionStatusBadge status={row.status} />,
-  },
-];
+function buildColumns(
+  canEditStatus: boolean,
+  onStatusChange?: (id: string, status: CarePlanActionStatus) => void,
+): DataTableColumn<CarePlanAction>[] {
+  return [
+    {
+      id: "action",
+      header: "Action",
+      sortValue: (row) => row.action,
+      cell: (row) => <DataTableIdentity title={row.action} />,
+    },
+    {
+      id: "owner",
+      header: "Owner",
+      className: "w-44",
+      sortValue: (row) => row.owner,
+      cell: (row) => <OwnerBadge owner={row.owner} />,
+    },
+    {
+      id: "timeframe",
+      header: "Timeframe",
+      className: "w-44",
+      cellClassName: "whitespace-nowrap",
+      sortValue: (row) => row.timeframe,
+      cell: (row) => row.timeframe,
+    },
+    {
+      id: "status",
+      header: "Status",
+      className: "w-36",
+      sortValue: (row) => statusRank(row.status),
+      sortKind: "number",
+      cell: (row) => (
+        <ActionPlanStatusControl
+          status={row.status}
+          canEdit={canEditStatus}
+          onStatusChange={
+            onStatusChange
+              ? (status) => onStatusChange(row.id, status)
+              : undefined
+          }
+        />
+      ),
+    },
+  ];
+}
 
-function ActionPlanMobileCard({ row }: { row: CarePlanAction }) {
+function ActionPlanMobileCard({
+  row,
+  canEditStatus,
+  onStatusChange,
+}: {
+  row: CarePlanAction;
+  canEditStatus: boolean;
+  onStatusChange?: (id: string, status: CarePlanActionStatus) => void;
+}) {
   return (
     <article className={cn(dashboardCardClass, "p-3")}>
       <header className="flex items-start justify-between gap-3">
         <h3 className={cn(typo.headingS, "min-w-0 text-foreground")}>
           {row.action}
         </h3>
-        <ActionStatusBadge status={row.status} />
+        <ActionPlanStatusControl
+          status={row.status}
+          canEdit={canEditStatus}
+          onStatusChange={
+            onStatusChange
+              ? (status) => onStatusChange(row.id, status)
+              : undefined
+          }
+        />
       </header>
       <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
@@ -143,10 +161,22 @@ function ActionPlanMobileCard({ row }: { row: CarePlanAction }) {
   );
 }
 
-export function ActionPlanCard({ actions }: { actions: CarePlanAction[] }) {
+export function ActionPlanCard({
+  actions,
+  canEditStatus = false,
+  onStatusChange,
+}: {
+  actions: CarePlanAction[];
+  canEditStatus?: boolean;
+  onStatusChange?: (id: string, status: CarePlanActionStatus) => void;
+}) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
+  const columns = useMemo(
+    () => buildColumns(canEditStatus, onStatusChange),
+    [canEditStatus, onStatusChange],
+  );
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -209,12 +239,16 @@ export function ActionPlanCard({ actions }: { actions: CarePlanAction[] }) {
   return (
     <>
       <section className={cn(dashboardGridStackClass, "lg:hidden")}>
-        <ActionPlanHeading />
+        <ActionPlanHeading canEditStatus={canEditStatus} />
         {search}
         <ul className={dashboardCardStackClass}>
           {pagedActions.map((row) => (
             <li key={row.id}>
-              <ActionPlanMobileCard row={row} />
+              <ActionPlanMobileCard
+                row={row}
+                canEditStatus={canEditStatus}
+                onStatusChange={onStatusChange}
+              />
             </li>
           ))}
         </ul>
@@ -237,9 +271,9 @@ export function ActionPlanCard({ actions }: { actions: CarePlanAction[] }) {
 
       <div className="hidden lg:block">
         <DataTable
-          leading={<ActionPlanHeading />}
+          leading={<ActionPlanHeading canEditStatus={canEditStatus} />}
           tools={search}
-          columns={COLUMNS}
+          columns={columns}
           data={filtered}
           getRowId={(row) => row.id}
           filterGroups={filterGroups}
