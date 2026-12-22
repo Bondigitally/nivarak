@@ -24,7 +24,12 @@ import { ActionPlanCard } from "@/features/care-plan/components/ActionPlanCard";
 import { CallCareTeamCard } from "@/features/care-plan/components/CallCareTeamCard";
 import { ReferralsCard } from "@/features/care-plan/components/ReferralsCard";
 import { DoctorCarePlansView } from "@/features/care-plan/views/doctor";
-import { getCarePlanSnapshot } from "@/features/care-plan/data/care-plan-data";
+import {
+  CURRENT_PATIENT_CARE_PLAN_ID,
+  canUpdateActionPlanStatus,
+  getCarePlanSnapshot,
+} from "@/features/care-plan/data/care-plan-data";
+import { useCarePlanStore } from "@/features/care-plan/store/care-plan-store";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ClipboardListIcon, EnergyIcon } from "@hugeicons/core-free-icons";
 import { EMPTY_ICON_SIZE, ICON_SIZE, ICON_STROKE } from "@/lib/icons";
@@ -32,6 +37,12 @@ import { cn } from "@/lib/utils";
 
 export function CarePlanPageContent() {
   const { role } = useUserRole();
+  const actions =
+    useCarePlanStore(
+      (s) => s.actionsByPatient[CURRENT_PATIENT_CARE_PLAN_ID],
+    ) ?? [];
+  const setActionStatus = useCarePlanStore((s) => s.setActionStatus);
+  const canEditStatus = canUpdateActionPlanStatus(role);
 
   if (role === "doctor") {
     return <DoctorCarePlansView />;
@@ -73,7 +84,13 @@ export function CarePlanPageContent() {
         {carePlan ? (
           <div className={dashboardGridClass}>
             <div className={dashboardGridFullClass}>
-              <ActionPlanCard actions={carePlan.actions} />
+              <ActionPlanCard
+                actions={actions}
+                canEditStatus={canEditStatus}
+                onStatusChange={(id, status) =>
+                  setActionStatus(CURRENT_PATIENT_CARE_PLAN_ID, id, status)
+                }
+              />
             </div>
             <div className={dashboardGridHalfClass}>
               <ReferralsCard referrals={carePlan.referrals} />
