@@ -13,6 +13,7 @@ import { StatsRow } from "@/features/dashboard/components/StatsRow";
 import { PriorityPatientsCard } from "@/features/patients/components/PriorityPatientsCard";
 import { TodayScheduleCard } from "@/features/schedule/components/TodayScheduleCard";
 import { TasksCard } from "@/features/tasks/components/TasksCard";
+import { AtRiskActionPlanCard } from "@/features/care-plan/components/AtRiskActionPlanCard";
 import { RecentAlertsCard } from "@/features/alerts/components/RecentAlertsCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { getCoordinatorStats } from "@/features/dashboard/data/coordinator-stats-data";
@@ -39,6 +40,8 @@ export function CoordinatorDashboardView() {
       />
 
       <StatsRow stats={stats} />
+
+      <AtRiskActionPlanCard />
 
       <div className={dashboardGridClass}>
         <div className={cn(dashboardGridHalfClass, dashboardGridStackClass)}>

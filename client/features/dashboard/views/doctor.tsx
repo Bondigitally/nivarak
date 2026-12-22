@@ -16,6 +16,7 @@ import { DashboardReveal } from "@/features/dashboard/components/DashboardReveal
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { AppointmentDetailsDrawer } from "@/features/appointments/components/AppointmentDetailsDrawer";
+import { AtRiskActionPlanCard } from "@/features/care-plan/components/AtRiskActionPlanCard";
 import type { AppointmentItem } from "@/features/appointments/data/appointments-data";
 import {
   dashboardCardClass,
@@ -243,6 +244,8 @@ export function DoctorDashboardView() {
             badgeClassName="bg-info-muted text-info"
           />
         </div>
+
+        <AtRiskActionPlanCard />
 
         <div className={dashboardGridClass}>
           <section className={cn(dashboardGridHalfClass, "flex flex-col gap-3")}>
