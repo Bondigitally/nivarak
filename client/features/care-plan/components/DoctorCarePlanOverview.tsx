@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button";
 import { CarePlanStatusBadge } from "@/components/shared/CarePlanStatusBadge";
 import { dashboardCardClass } from "@/features/dashboard/data/dashboard-styles";
 import { CarePlanReviewDialog } from "@/features/care-plan/components/CarePlanReviewDialog";
+import { ActionPlanCard } from "@/features/care-plan/components/ActionPlanCard";
+import { canUpdateActionPlanStatus } from "@/features/care-plan/data/care-plan-data";
+import { useCarePlanStore } from "@/features/care-plan/store/care-plan-store";
+import { useUserRole } from "@/components/layout/user-role-context";
 import { PatientChartShell } from "@/features/patients/components/PatientChartShell";
 import {
   getDoctorCarePlanForPatient,
@@ -25,6 +29,11 @@ export function DoctorCarePlanOverview({ patientId }: { patientId: string }) {
   const row = getDoctorCarePlanForPatient(patientId);
   const detail = getCarePlanDetail(patientId);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const { role } = useUserRole();
+  const actions =
+    useCarePlanStore((s) => s.actionsByPatient[patientId]) ?? [];
+  const setActionStatus = useCarePlanStore((s) => s.setActionStatus);
+  const canEditStatus = canUpdateActionPlanStatus(role);
 
   if (!patient) notFound();
 
@@ -73,13 +82,13 @@ export function DoctorCarePlanOverview({ patientId }: { patientId: string }) {
     <PatientChartShell patientId={patientId} showKpis={false}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className={typo.headingL}>Care plan</h2>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h2 className={typo.headingL}>Care plan</h2>
+            <CarePlanStatusBadge status={status} />
+          </div>
           <p className={cn(typo.bodyM, "mt-1 text-muted-foreground")}>
             {detail.summary}
           </p>
-          <div className="mt-2">
-            <CarePlanStatusBadge status={status} />
-          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {status === "Pending Review" ? (
@@ -96,6 +105,16 @@ export function DoctorCarePlanOverview({ patientId }: { patientId: string }) {
           </Button>
         </div>
       </div>
+
+      {actions.length > 0 ? (
+        <ActionPlanCard
+          actions={actions}
+          canEditStatus={canEditStatus}
+          onStatusChange={(id, status) =>
+            setActionStatus(patientId, id, status)
+          }
+        />
+      ) : null}
 
       <div className={cn(dashboardCardClass, "overflow-hidden p-0")}>
         <div className="border-b border-divider px-5 py-4">
