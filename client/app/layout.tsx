@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { hanken, roundedElegance } from '@/lib/fonts';
 import './globals.css';
 import { ConfigureAmplify } from '@/features/auth/lib/amplify';
-import { SIDEBAR_THEME_BOOTSTRAP_SCRIPT } from '@/lib/sidebar-theme';
+import { SIDEBAR_THEME_BOOTSTRAP_SRC } from '@/lib/sidebar-theme';
 
 import { GoogleAnalytics } from '@/components/google-analytics';
 import { Toaster } from '@/components/ui/sonner';
@@ -20,9 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Blocking — must run before first paint; do not defer via next/script. */}
-        <script
-          dangerouslySetInnerHTML={{ __html: SIDEBAR_THEME_BOOTSTRAP_SCRIPT }}
+        <Script
+          id="nivarak-sidebar-theme-bootstrap"
+          src={SIDEBAR_THEME_BOOTSTRAP_SRC}
+          strategy="beforeInteractive"
         />
         <GoogleAnalytics />
       </head>

@@ -18,10 +18,11 @@ export type SegmentedControlOption<T extends string = string> = {
 };
 
 /**
- * Proud-tab segmented control (reference: taller selected pill over a shorter track).
- * Radius stays Rule 3 `rounded-md` — not pill.
+ * Segmented / tabbed control.
  *
- * Track fill is neutral — table header on canvas, secondary on white cards.
+ * Default `inset` — rounded shell + sliding brand-tint pill for dashboard
+ * tabbed navigation. Pass `variant="proud"` only when the taller track
+ * treatment is needed (e.g. marketing filters).
  */
 /** Canvas track — Surface/TableHeader on cool-gray background. */
 export const SEGMENTED_TRACK_CLASS = "bg-table-header";
@@ -34,23 +35,23 @@ const SEGMENTED_TRACK_BY_SURFACE = {
 
 export type SegmentedControlSurface = keyof typeof SEGMENTED_TRACK_BY_SURFACE;
 
-/**
- * Proud tab (default) vs compact inset tabs.
- * Use `inset` for doctor-portal page/header category filters
- * (Patients care-plan tabs, Assessments, Alerts, chart sections, vitals trend).
- */
+/** Inset (dashboard default) vs proud taller-pill track (marketing). */
 export type SegmentedControlVariant = "proud" | "inset";
 
-/** Inset tabs — same ~44px chrome height as proud control, compact card shell. */
-const INSET_SHELL_CLASS = cn(
-  radius.lg,
-  "flex w-fit max-w-full items-center gap-1 overflow-x-auto overscroll-x-contain border border-border bg-card p-1 scrollbar-none [&::-webkit-scrollbar]:hidden",
-);
+/** Inset tabs — rounded track with thin shell padding; active chip uses brand tint. */
+const INSET_SHELL_CLASS =
+  "relative flex w-fit max-w-full items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-full border border-border bg-card p-0.5 scrollbar-none sm:gap-1 [&::-webkit-scrollbar]:hidden";
 const INSET_SEGMENT_CLASS = cn(
-  radius.md,
-  "flex h-9 min-h-9 shrink-0 items-center justify-center px-4 text-sm leading-5 whitespace-nowrap transition-colors duration-200 ease-out",
+  "relative z-10 flex h-9 min-h-9 min-w-0 flex-1 items-center justify-center rounded-full px-2 text-xs leading-4 whitespace-nowrap transition-colors duration-200 ease-out sm:flex-none sm:px-3 sm:text-sm sm:leading-5 md:px-4",
   "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 );
+const INSET_ACTIVE_PILL_CLASS =
+  "pointer-events-none absolute z-[1] rounded-full bg-[#EBE2F4]";
+const TAB_INDICATOR_TRANSITION = {
+  type: "tween" as const,
+  duration: 0.22,
+  ease: [0.32, 0.72, 0, 1] as const,
+};
 
 const SEGMENTED_ACTIVE_TAB_CLASS =
   "border border-border bg-card shadow-[0_1px_2px_rgba(17,24,39,0.06)]";
@@ -80,7 +81,7 @@ export function SegmentedControl<T extends string>({
   ariaLabel,
   layoutId: _layoutId = "segmentedControlActiveTab",
   surface = "canvas",
-  variant = "proud",
+  variant = "inset",
   className,
 }: {
   value: T;
@@ -91,7 +92,10 @@ export function SegmentedControl<T extends string>({
   layoutId?: string;
   /** Kept for API compatibility — canvas vs card track shades. */
   surface?: SegmentedControlSurface;
-  /** `inset` — compact white shell + neutral active chip (Appointments). */
+  /**
+   * `inset` (default) — compact shell + sliding brand-tint pill.
+   * `proud` — taller selected pill over a shorter track.
+   */
   variant?: SegmentedControlVariant;
   className?: string;
 }) {
@@ -103,7 +107,6 @@ export function SegmentedControl<T extends string>({
   const collapseOnMobile = options.length > 2 && variant === "proud";
 
   useLayoutEffect(() => {
-    if (variant === "inset") return;
     const list = listRef.current;
     const active = buttonRefs.current.get(value);
     if (!list || !active) return;
@@ -128,10 +131,27 @@ export function SegmentedControl<T extends string>({
   if (variant === "inset") {
     return (
       <div
+        ref={listRef}
         role="tablist"
         aria-label={ariaLabel}
         className={cn(INSET_SHELL_CLASS, className)}
       >
+        {indicator.width > 0 ? (
+          <motion.div
+            aria-hidden
+            className={INSET_ACTIVE_PILL_CLASS}
+            initial={false}
+            animate={{
+              left: indicator.left,
+              top: indicator.top,
+              width: indicator.width,
+              height: indicator.height,
+            }}
+            transition={
+              reducedMotion ? { duration: 0 } : TAB_INDICATOR_TRANSITION
+            }
+          />
+        ) : null}
         {options.map((tab) => {
           const isActive = value === tab.id;
           return (
@@ -140,11 +160,15 @@ export function SegmentedControl<T extends string>({
               type="button"
               role="tab"
               aria-selected={isActive}
+              ref={(node) => {
+                if (node) buttonRefs.current.set(tab.id, node);
+                else buttonRefs.current.delete(tab.id);
+              }}
               onClick={() => onChange(tab.id)}
               className={cn(
                 INSET_SEGMENT_CLASS,
                 isActive
-                  ? "bg-table-header text-foreground"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -251,9 +275,7 @@ export function SegmentedControl<T extends string>({
                 height: indicator.height,
               }}
               transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : { type: "tween", duration: 0.22, ease: [0.32, 0.72, 0, 1] }
+                reducedMotion ? { duration: 0 } : TAB_INDICATOR_TRANSITION
               }
             />
           ) : null}

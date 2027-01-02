@@ -10,8 +10,6 @@ import {
   dashboardPageShellClass,
   dashboardSearchBarClass,
   dashboardTwoColGridClass,
-  vitalsCardMetricsRowClass,
-  vitalsSummaryGridClass,
 } from "@/lib/tokens/page-shell";
 import { cn } from "@/lib/utils";
 import {
@@ -19,6 +17,13 @@ import {
   shellPageChromeClass,
   shellPageScrollClass,
 } from "@/components/layout/shell-chrome";
+import {
+  vitalsTrendsChartColumnClass,
+  vitalsTrendsGridClass,
+  vitalsTrendsIntroColumnClass,
+  vitalsTrendsMainCardClass,
+  vitalsTrendsMainCardInnerClass,
+} from "@/features/vitals/vitals-trends-layout";
 
 function TopBarSkeleton() {
   return (
@@ -445,65 +450,29 @@ export function VitalsPageSkeleton() {
   return (
     <PageSkeletonShell>
       <TitleSkeleton wide />
-      <div className={vitalsSummaryGridClass}>
-        {Array.from({ length: 5 }, (_, index) => (
-          <div
-            key={index}
-            className={cn(
-              "flex min-h-55 flex-col gap-6 p-6",
-              dashboardCardClass,
-            )}
-          >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 flex-col gap-6">
-                <div className="flex min-h-11 items-center gap-3.5">
-                  <Skeleton className="size-11 shrink-0 rounded-xl" />
-                  <Skeleton className="h-5 w-28" />
-                </div>
-                <div className={vitalsCardMetricsRowClass}>
-                  <Skeleton className="h-10 w-28" />
-                  <div className="mt-4 flex min-h-6 w-full items-center gap-2">
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-3 w-16" />
-                  </div>
-                </div>
-              </div>
-              <Skeleton className="h-[105px] w-full max-w-[312px] rounded-sm" />
-            </div>
-            <div className="flex items-center justify-between border-t border-border pt-4">
-              <Skeleton className="h-4 w-36" />
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-8 w-12" />
-                <Skeleton className="h-8 w-12" />
-                <Skeleton className="h-8 w-12" />
-              </div>
-            </div>
+      <div className={vitalsTrendsGridClass}>
+        <div className={cn(vitalsTrendsMainCardClass, vitalsTrendsMainCardInnerClass)}>
+          <div className={cn(vitalsTrendsIntroColumnClass, "gap-4")}>
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-full max-w-xs" />
+            <Skeleton className="mt-2 min-h-48 flex-1 rounded-lg" />
           </div>
-        ))}
-      </div>
-      <div className={cn(dashboardCardClass, "flex flex-col gap-4 p-6")}>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex flex-col gap-1.5">
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-4 w-64 max-w-full" />
-          </div>
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-end lg:w-auto">
-            <Skeleton className="h-10 w-full max-w-lg rounded-full sm:w-80" />
-            <div className="flex flex-col items-end gap-3 self-end sm:self-start">
+          <div className={cn(vitalsTrendsChartColumnClass, "flex flex-col gap-4")}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Skeleton className="h-10 w-full max-w-md rounded-full" />
               <Skeleton className="h-8 w-24 rounded-full" />
-              <Skeleton className="h-4 w-40" />
             </div>
+            <Skeleton className="min-h-64 flex-1 w-full rounded-lg" />
           </div>
         </div>
-        <Skeleton className="h-64 w-full rounded-lg" />
-      </div>
-      <div className={cn(dashboardCardClass, "flex flex-col gap-4 p-6")}>
-        <Skeleton className="h-6 w-36" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-11 w-full rounded-md" />
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-11 w-full rounded-md" />
-          ))}
+        <div className={cn(dashboardCardClass, dashboardGridFullClass, "flex flex-col gap-4 p-6")}>
+          <Skeleton className="h-6 w-36" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-11 w-full rounded-md" />
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className="h-11 w-full rounded-md" />
+            ))}
+          </div>
         </div>
       </div>
     </PageSkeletonShell>
