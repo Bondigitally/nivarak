@@ -1,3 +1,4 @@
+
 /**
  * Auth Validation Schema — Unit Tests
  */
@@ -6,68 +7,123 @@ import { inviteSchema } from '../../modules/auth/auth.schema.js';
 
 describe('Auth Schemas', () => {
   describe('inviteSchema', () => {
+    const validInvite = {
+      phone: '+919876543210',
+      fullName: 'Test User',
+      role: 'nurse',
+    };
+
     it('accepts valid invite with role', () => {
-      const data = {
-        phone: '+919876543210',
+      expect(inviteSchema.safeParse({
+        ...validInvite,
         fullName: 'Priya Sharma',
-        role: 'nurse',
-      };
-      expect(inviteSchema.safeParse(data).success).toBe(true);
+      }).success).toBe(true);
     });
 
     it('accepts all valid roles', () => {
-      for (const role of ['patient', 'caregiver', 'nurse', 'doctor', 'coordinator', 'admin']) {
-        const data = { phone: '+919876543210', fullName: 'Test User', role };
-        expect(inviteSchema.safeParse(data).success).toBe(true);
+      for (const role of [
+        'patient',
+        'caregiver',
+        'nurse',
+        'doctor',
+        'coordinator',
+        'admin',
+      ]) {
+        const result = inviteSchema.safeParse({
+          ...validInvite,
+          role,
+        });
+
+        expect(result.success).toBe(true);
       }
     });
 
     it('rejects invalid role', () => {
-      const data = { phone: '+919876543210', fullName: 'Test User', role: 'superadmin' };
-      expect(inviteSchema.safeParse(data).success).toBe(false);
+      expect(
+        inviteSchema.safeParse({
+          ...validInvite,
+          role: 'superadmin',
+        }).success,
+      ).toBe(false);
     });
 
     it('rejects missing role', () => {
-      const data = { phone: '+919876543210', fullName: 'Test User' };
+      const { role, ...data } = validInvite;
+
       expect(inviteSchema.safeParse(data).success).toBe(false);
     });
 
-    it('accepts valid Indian phone number', () => {
+    it('accepts valid Indian mobile number', () => {
+      expect(
+        inviteSchema.safeParse(validInvite).success,
+      ).toBe(true);
+    });
+
+    it('rejects invalid Indian phone number', () => {
       expect(
         inviteSchema.safeParse({
-          phone: '+919876543210',
-          fullName: 'Test User',
-          role: 'nurse',
+          ...validInvite,
+          phone: '+911234567890',
+        }).success,
+      ).toBe(false);
+    });
+
+    it('accepts valid international mobile number', () => {
+      expect(
+        inviteSchema.safeParse({
+          ...validInvite,
+          phone: '+447911123456',
         }).success,
       ).toBe(true);
     });
 
-    it('rejects phone starting with digits 0-5 after +91', () => {
+    it('rejects invalid international phone number', () => {
       expect(
         inviteSchema.safeParse({
-          phone: '+911234567890',
-          fullName: 'Test User',
-          role: 'nurse',
+          ...validInvite,
+          phone: '+999123456789',
         }).success,
       ).toBe(false);
     });
 
-    it('rejects phone without +91 prefix', () => {
+    it('rejects Indian landline number', () => {
       expect(
         inviteSchema.safeParse({
-          phone: '+11234567890',
-          fullName: 'Test User',
-          role: 'nurse',
+          ...validInvite,
+          phone: '+912212345678',
         }).success,
       ).toBe(false);
+    });
+
+    it('rejects malformed phone number', () => {
+      expect(
+        inviteSchema.safeParse({
+          ...validInvite,
+          phone: 'not-a-phone-number',
+        }).success,
+      ).toBe(false);
+    });
+
+    it('rejects missing phone number', () => {
+      const { phone, ...data } = validInvite;
+
+      expect(inviteSchema.safeParse(data).success).toBe(false);
+    });
+
+    it('trims whitespace around phone number', () => {
+      expect(
+        inviteSchema.safeParse({
+          ...validInvite,
+          phone: '  +919876543210  ',
+        }).success,
+      ).toBe(true);
     });
 
     it('rejects short full name', () => {
       expect(
         inviteSchema.safeParse({
-          phone: '+919876543210',
+          ...validInvite,
           fullName: 'T',
-          role: 'nurse',
         }).success,
       ).toBe(false);
     });

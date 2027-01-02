@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { createPhoneNumberSchema } from '../../lib/phone-validation.js';
 
 export const createIaspReportOrderSchema = z.object({
   sessionId: z.string().uuid(),
   fullName: z.string().trim().min(2).max(255),
-  phoneNumber: z.string().trim().min(8).max(32),
+  phoneNumber: createPhoneNumberSchema(),
   email: z.string().trim().email().max(255),
 });
 

@@ -1,29 +1,22 @@
 import { z } from "zod";
-import { isValidPhoneNumber } from "@/features/auth/components/primitives/PhoneField";
-import { getDefaultCountry } from "@/features/auth/lib/country-codes";
+import { isValidPhoneNumber } from "@/features/auth/lib/phone-validation";
 
 export const iaspUnlockReportFormSchema = z.object({
   fullName: z
     .string()
     .trim()
     .min(2, "Full name is required")
-    .max(255, "Name must be at least 2 characters"),
-  phoneNumber: z.string().superRefine((value, ctx) => {
-    const dialCode = getDefaultCountry().dialCode;
-    if (!value || value === dialCode) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Phone number is required",
-      });
-      return;
-    }
-    if (!isValidPhoneNumber(value)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Please enter a valid mobile number",
-      });
-    }
-  }),
+    .max(255, "Name must be at most 255 characters"),
+
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(1, "Phone number is required")
+    .refine(
+      isValidPhoneNumber,
+      "Please enter a valid mobile number"
+    ),
+
   email: z
     .string()
     .trim()

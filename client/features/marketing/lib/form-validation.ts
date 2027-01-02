@@ -1,4 +1,4 @@
-import { isValidPhoneNumber } from "@/features/auth/components/primitives/PhoneField";
+import { isValidPhoneNumber } from "@/features/auth/lib/phone-validation";
 import { z } from "zod";
 
 export const SCORE_FOR_VALUES = ["self", "parent", "spouse", "other"] as const;

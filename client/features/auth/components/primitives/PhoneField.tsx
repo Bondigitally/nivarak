@@ -9,7 +9,6 @@ import {
   COUNTRY_DIAL_CODES_ORDERED,
   getCountryByIso,
   getDefaultCountry,
-  getNationalLength,
   type CountryDialCode,
 } from '@/features/auth/lib/country-codes';
 import { AuthFieldError } from '@/features/auth/components/primitives/AuthField';
@@ -40,8 +39,10 @@ function parseInitialCountry(value: string): CountryDialCode {
 }
 
 function clampNational(digits: string, country: CountryDialCode): string {
-  const { max } = getNationalLength(country);
-  return digits.replace(/\D/g, '').slice(0, max);
+  const dialCodeLength = country.dialCode.replace(/\D/g, '').length;
+  const maxNationalLength = 15 - dialCodeLength;
+
+  return digits.replace(/\D/g, '').slice(0, maxNationalLength);
 }
 
 /** Composite shell — box-shadow halo (not ring) so focus stays rounded on flex containers. */
@@ -148,7 +149,8 @@ export function PhoneField({
 
   const country =
     getCountryByIso(countryIso) ?? parseInitialCountry(value);
-  const { max: maxNationalLength } = getNationalLength(country);
+    const maxNationalLength =
+    15 - country.dialCode.replace(/\D/g, '').length;
 
   // Strip the dial code prefix so only the national segment is shown/edited.
   // `onChange` always emits the full E.164 value.
@@ -284,22 +286,4 @@ export function PhoneField({
       {showError ? <AuthFieldError error={error} /> : null}
     </div>
   );
-}
-
-export function isValidPhoneNumber(value: string): boolean {
-  const country = parseInitialCountry(value);
-  if (!value.startsWith(country.dialCode)) return false;
-
-  const national = value.slice(country.dialCode.length);
-  if (!/^\d+$/.test(national)) return false;
-
-  const { min, max } = getNationalLength(country);
-  if (national.length < min || national.length > max) return false;
-
-  // India mobile: must start with 6–9
-  if (country.iso === 'IN') {
-    return /^[6-9]\d{9}$/.test(national);
-  }
-
-  return true;
 }

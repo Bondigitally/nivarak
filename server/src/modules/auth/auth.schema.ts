@@ -1,10 +1,18 @@
-import { z } from 'zod';
 
-/** Indian phone number format: +91XXXXXXXXXX */
-const indianPhoneRegex = /^\+91[6-9]\d{9}$/;
+import { z } from 'zod';
+import { createPhoneNumberSchema } from '../../lib/phone-validation.js';
 
 export const inviteSchema = z.object({
-  phone: z.string().regex(indianPhoneRegex, 'Must be a valid Indian mobile number'),
+  phone: createPhoneNumberSchema(
+    'Must be a valid mobile number'
+  ),
   fullName: z.string().min(2).max(255),
-  role: z.enum(['patient', 'caregiver', 'nurse', 'doctor', 'coordinator', 'admin']),
+  role: z.enum([
+    'patient',
+    'caregiver',
+    'nurse',
+    'doctor',
+    'coordinator',
+    'admin',
+  ]),
 });
