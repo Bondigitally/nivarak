@@ -6,12 +6,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AssessmentWorkflowStatusBadge } from "@/components/shared/AssessmentWorkflowStatusBadge";
 import { PatientRiskBadge } from "@/components/shared/PatientRiskBadge";
 import { Button } from "@/components/ui/button";
-import {
-  dashboardCardClass,
-  statusBadgeClass,
-} from "@/features/dashboard/data/dashboard-styles";
+import { dashboardCardClass } from "@/features/dashboard/data/dashboard-styles";
 import { PatientChartShell } from "@/features/patients/components/PatientChartShell";
 import {
   getDoctorAssessmentById,
@@ -91,18 +89,12 @@ export function DoctorAssessmentDetail({
             subtitle={`${patient.name} (${patient.code}) · ${assessment.date} · ${assessment.clinician}`}
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                statusBadgeClass,
-                effectiveStatus === "Signed"
-                  ? "bg-success-muted text-success"
-                  : effectiveStatus === "Needs review"
-                    ? "bg-warning-muted text-warning"
-                    : "bg-muted text-muted-foreground",
-              )}
-            >
-              {changesRequested ? "Changes requested" : effectiveStatus}
-            </span>
+            <AssessmentWorkflowStatusBadge
+              compact={false}
+              status={
+                changesRequested ? "Changes requested" : effectiveStatus
+              }
+            />
             {assessment.riskLevel ? (
               <PatientRiskBadge
                 level={riskToBadgeLevel(assessment.riskLevel)}

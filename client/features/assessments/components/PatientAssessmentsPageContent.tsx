@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AssessmentWorkflowStatusBadge } from "@/components/shared/AssessmentWorkflowStatusBadge";
 import {
   dashboardCardClass,
   dashboardGridStackClass,
-  statusBadgeClass,
 } from "@/features/dashboard/data/dashboard-styles";
 import { PatientChartShell } from "@/features/patients/components/PatientChartShell";
 import {
@@ -71,18 +71,7 @@ export function PatientAssessmentsPageContent({
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span
-                      className={cn(
-                        statusBadgeClass,
-                        a.status === "Signed"
-                          ? "bg-success-muted text-success"
-                          : a.status === "Needs review"
-                            ? "bg-warning-muted text-warning"
-                            : "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {a.status}
-                    </span>
+                    <AssessmentWorkflowStatusBadge status={a.status} />
                     {a.riskLevel ? (
                       <PatientRiskBadge level={riskToBadgeLevel(a.riskLevel)} />
                     ) : null}

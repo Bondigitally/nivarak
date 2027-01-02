@@ -17,10 +17,10 @@ import {
   dashboardPageShellClass,
 } from "@/features/dashboard/data/dashboard-styles";
 import { getHomeDashboardData } from "@/features/dashboard/data/home-data";
+import { AssessmentResultBadge } from "@/components/shared/AssessmentResultBadge";
 import {
   RecentAssessmentsHeading,
   RecentAssessmentsTable,
-  assessmentResultClass,
 } from "@/features/assessments/components/RecentAssessmentsTable";
 import { DoctorAssessmentsView } from "@/features/assessments/views/doctor";
 import {
@@ -53,9 +53,10 @@ function AssessmentMobileCard({ row }: { row: AssessmentRow }) {
             {row.date}
           </p>
         </div>
-        <span className={assessmentResultClass(row.statusType)}>
-          {row.result}
-        </span>
+        <AssessmentResultBadge
+          statusType={row.statusType}
+          label={row.result}
+        />
       </div>
 
       <footer className="mt-3 flex gap-2">

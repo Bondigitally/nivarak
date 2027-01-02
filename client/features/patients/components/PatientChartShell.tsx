@@ -5,9 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { AppPageFrame } from "@/features/dashboard/components/AppPageFrame";
 import { DashboardReveal } from "@/features/dashboard/components/DashboardReveal";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { dashboardPageShellClass } from "@/features/dashboard/data/dashboard-styles";
 import { PatientPrimaryDetailsCard } from "@/features/patients/components/PatientPrimaryDetailsCard";
 import { getDoctorPatientById } from "@/features/patients/data/doctor-patients-data";
@@ -108,8 +108,6 @@ export function PatientChartShell({
               if (!target) return;
               router.push(`/patients/${patientId}${target.suffix}`);
             }}
-            surface="card"
-            variant="inset"
             className="w-fit max-w-full shrink-0"
           />
 

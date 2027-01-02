@@ -12,27 +12,13 @@ import { TableSearch } from "@/components/shared/table-search";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { AppPageFrame } from "@/features/dashboard/components/AppPageFrame";
 import { DashboardReveal } from "@/features/dashboard/components/DashboardReveal";
-import {
-  dashboardPageShellClass,
-  statusBadgeClass,
-} from "@/features/dashboard/data/dashboard-styles";
+import { CarePlanStatusBadge } from "@/components/shared/CarePlanStatusBadge";
+import { dashboardPageShellClass } from "@/features/dashboard/data/dashboard-styles";
 import { getDoctorCarePlans } from "@/features/patients/data/doctor-patients-data";
 import type { DoctorCarePlanRow } from "@/lib/domain/doctor";
 import { BADGE_ICON_SIZE } from "@/lib/icons";
 import { typo } from "@/lib/tokens/typography";
 import { cn } from "@/lib/utils";
-
-function carePlanStatusClass(status: DoctorCarePlanRow["status"]) {
-  switch (status) {
-    case "Active":
-    case "Completed":
-      return "bg-success-muted text-success";
-    case "Pending Review":
-      return "bg-warning-muted text-warning";
-    default:
-      return "bg-muted text-muted-foreground";
-  }
-}
 
 export function DoctorCarePlansView() {
   const plans = getDoctorCarePlans();
@@ -72,17 +58,7 @@ export function DoctorCarePlansView() {
         className: "w-40",
         sortValue: (row) => row.status,
         filterValue: (row) => row.status,
-        cell: (row) => (
-          <span
-            className={cn(
-              statusBadgeClass,
-              "shrink-0",
-              carePlanStatusClass(row.status),
-            )}
-          >
-            {row.status}
-          </span>
-        ),
+        cell: (row) => <CarePlanStatusBadge status={row.status} />,
       },
       {
         id: "goals",

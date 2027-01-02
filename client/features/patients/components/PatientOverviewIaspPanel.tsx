@@ -15,6 +15,7 @@ import {
 import type { IconSvgElement } from "@hugeicons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AppIcon } from "@/components/shared/AppIcon";
+import { PatientRiskBadge } from "@/components/shared/PatientRiskBadge";
 import { ChevronIcon } from "@/components/shared/ChevronIcon";
 import { Button } from "@/components/ui/button";
 import {

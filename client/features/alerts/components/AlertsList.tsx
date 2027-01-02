@@ -126,7 +126,6 @@ export function AlertsList() {
           options={NOTIFICATION_TABS}
           ariaLabel="Filter notifications by category"
           layoutId="alertsActiveTab"
-          variant="inset"
         />
 
         <div className="flex w-full min-w-0 items-center gap-dash-gutter lg:w-auto lg:max-w-105 lg:justify-end">
